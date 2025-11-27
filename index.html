@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager App</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f1f1;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+        }
+        #container {
+            width: 420px;
+            background: white;
+            margin-top: 40px;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+        h2 {
+            text-align: center;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 5px;
+        }
+        input {
+            border: 1px solid gray;
+        }
+        button {
+            border: none;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #005fcc;
+        }
+        .link {
+            text-align: center;
+            margin-top: 10px;
+        }
+        .link a {
+            cursor: pointer;
+            color: #007bff;
+        }
+        .task {
+            background: #e9e9e9;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .delete-btn {
+            background: red;
+            color: white;
+            border: none;
+            padding: 6px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+<div id="container">
+
+    <!-- LOGIN -->
+    <div id="login-page">
+        <h2>Login</h2>
+        <input type="email" id="login-email" placeholder="Email">
+        <input type="password" id="login-pass" placeholder="Password">
+        <button onclick="login()">Login</button>
+        <div class="link">Don't have an account? <a onclick="showSignup()">Signup</a></div>
+    </div>
+
+    <!-- SIGNUP -->
+    <div id="signup-page" style="display:none;">
+        <h2>Signup</h2>
+        <input type="text" id="signup-name" placeholder="Full Name">
+        <input type="email" id="signup-email" placeholder="Email">
+        <input type="password" id="signup-pass" placeholder="Password">
+        <button onclick="signup()">Register</button>
+        <div class="link">Already have an account? <a onclick="showLogin()">Login</a></div>
+    </div>
+
+    <!-- TASK PAGE -->
+    <div id="task-page" style="display:none;">
+        <h2>My Tasks</h2>
+        <input type="text" id="task-input" placeholder="Enter task">
+        <button onclick="addTask()">Add Task</button>
+        <div id="task-list"></div>
+        <div class="link"><a onclick="logout()">Logout</a></div>
+    </div>
+
+</div>
+
+<script>
+    function showSignup() {
+        document.getElementById("login-page").style.display = "none";
+        document.getElementById("signup-page").style.display = "block";
+    }
+    function showLogin() {
+        document.getElementById("signup-page").style.display = "none";
+        document.getElementById("login-page").style.display = "block";
+    }
+
+    // signup store data in local storage
+    function signup() {
+        let name = document.getElementById("signup-name").value;
+        let email = document.getElementById("signup-email").value;
+        let pass = document.getElementById("signup-pass").value;
+
+        if (!name || !email || !pass) return alert("All fields required!");
+
+        localStorage.setItem("user", JSON.stringify({ name, email, pass }));
+        alert("Signup successful! Please login.");
+        showLogin();
+    }
+
+    // login check
+    function login() {
+        let email = document.getElementById("login-email").value;
+        let pass = document.getElementById("login-pass").value;
+
+        let user = JSON.parse(localStorage.getItem("user"));
+        if (!user) return alert("User not found! Signup first.");
+
+        if (email === user.email && pass === user.pass) {
+            showTaskPage();
+        } else {
+            alert("Incorrect email or password.");
+        }
+    }
+
+    function showTaskPage() {
+        document.getElementById("login-page").style.display = "none";
+        document.getElementById("signup-page").style.display = "none";
+        document.getElementById("task-page").style.display = "block";
+        loadTasks();
+    }
+
+    function logout() {
+        document.getElementById("task-page").style.display = "none";
+        document.getElementById("login-page").style.display = "block";
+    }
+
+    // add task
+    function addTask() {
+        let task = document.getElementById("task-input").value;
+        if (!task) return alert("Task cannot be empty!");
+
+        let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+        tasks.push(task);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        document.getElementById("task-input").value = "";
+        loadTasks();
+    }
+
+    // load task list
+    function loadTasks() {
+        let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+        let html = "";
+
+        tasks.forEach((t, index) => {
+            html += `
+                <div class="task">
+                    <span>${t}</span>
+                    <button class="delete-btn" onclick="deleteTask(${index})">X</button>
+                </div>
+            `;
+        });
+
+        document.getElementById("task-list").innerHTML = html;
+    }
+
+    function deleteTask(index) {
+        let tasks = JSON.parse(localStorage.getItem("tasks") || "[]");
+        tasks.splice(index, 1);
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        loadTasks();
+    }
+</script>
+
+</body>
+</html>
